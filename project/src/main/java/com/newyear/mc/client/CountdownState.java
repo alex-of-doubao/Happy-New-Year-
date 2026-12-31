@@ -159,6 +159,7 @@ public final class CountdownState {
     /** 每个客户端 tick 调用：检测阶段跳变，播音效、发字幕。 */
     public static void tick() {
         long now = System.currentTimeMillis();
+        rolloverIfNeeded(now);
         int next = stageOf(remaining());
         if (next == stage) {
             return;
@@ -178,16 +179,31 @@ public final class CountdownState {
         }
     }
 
+    /** 跨年那一下收完以后，把目标顺延到下一年的 1 月 1 日，免得整年都卡在 ZORE。 */
+    private static void rolloverIfNeeded(long now) {
+        if (stage == STAGE_ZERO && crossedAt > 0L && now - crossedAt > CROSSED_MS) {
+            targetYear++;
+            target = computeTarget();
+            crossedAt = -1L;
+            stage = STAGE_STANDBY;
+        }
+    }
+
     private static int stageOf(long remain) {
         if (remain <= 0L) {
             return STAGE_ZERO;
         }
+        // 阈值是从大到小排列的：要取「最后一个仍然满足 remain <= 阈值」的档，
+        // 也就是最紧的那一档。只取第一个匹配项的话，整个 3 小时窗口都会停在 3 HOURS。
+        int stage = STAGE_STANDBY;
         for (int i = 0; i < THRESHOLD_MS.length; i++) {
             if (remain <= THRESHOLD_MS[i]) {
-                return i;
+                stage = i;
+            } else {
+                break;
             }
         }
-        return STAGE_STANDBY;
+        return stage;
     }
 
     /**
