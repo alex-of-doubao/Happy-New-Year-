@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "second=false": { "model": "newyear:block/spring_couplet_upper" },
+    "second=true": { "model": "newyear:block/spring_couplet_lower" }
+  }
+}

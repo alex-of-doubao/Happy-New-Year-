@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "lit=false": { "model": "newyear:block/red_lantern" },
+    "lit=true": { "model": "newyear:block/red_lantern" }
+  }
+}

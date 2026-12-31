@@ -1,0 +1,17 @@
+{
+  "jars": [
+    {
+      "identifier": {
+        "group": "me.shedaniel.cloth",
+        "artifact": "cloth-config-forge",
+        "version": "11.1.136"
+      },
+      "version": {
+        "range": "[11.0,)",
+        "artifactVersion": "11.1.136"
+      },
+      "path": "META-INF/jarjar/cloth-config-11.1.136-forge.jar",
+      "isObfuscated": false
+    }
+  ]
+}

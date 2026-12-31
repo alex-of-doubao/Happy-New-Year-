@@ -1,0 +1,12 @@
+Copyright (c) 2026 alex-of-doubao
+
+All Rights Reserved.
+
+本仓库的源代码、贴图、模型、语言文件与倒计时美术资源均保留所有权利。
+未经作者书面许可，不得复制、修改、再分发或以任何形式用于商业用途。
+
+第三方组件声明：
+- Cloth Config API（me.shedaniel.cloth:cloth-config-forge:11.1.136）
+  以 JAR-IN-JAR 方式内置，遵循其自身许可（LGPL-3.0）。
+- Minecraft / Minecraft Forge 的版权归 Mojang Studios 与 Forge 团队所有，
+  本模组不包含任何原版资源。

@@ -1,0 +1,43 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="ARR"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+logoFile="newyear.png"
+authors="${mod_author}"
+credits="Doubao Agent"
+description='''
+新年主题模组：红灯笼、春联、福字、礼盒、鞭炮、红包、年糕，每件都能在「平时版」和「新年版」之间切换。
+按 F9 打开新年控制台逐项切换；装了 Cloth Config 还能在 Mods 列表里打开图形配置页。
+Cloth Config 已通过 JAR-IN-JAR 内置，不用另装。
+内置流浪地球风格的新年倒计时：按本机时间，距 1 月 1 日 3 小时内自动播报
+3 HOURS / 2 HOURS / 1 HOURS / 30 MINUTES / 20 MINUTES / 10 MINUTES / 1 MINUTES /
+30 SECONDS / 20 SECONDS / 10 SECONDS / 3 SECONDS / 2 SECONDS / 1 SECONDS / ZORE... / 2027！
+每个阶段都有对应播报画面，只在画面左上 / 右下角随机出现，F10 可随时开关。
+'''
+
+[[dependencies.${mod_id}]]
+modId="forge"
+mandatory=true
+versionRange="[47,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.${mod_id}]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1,1.21)"
+ordering="NONE"
+side="BOTH"
+
+# Cloth Config 由 JAR-IN-JAR 提供，装不装都能进游戏
+[[dependencies.${mod_id}]]
+modId="cloth_config"
+mandatory=false
+versionRange="[11,)"
+ordering="AFTER"
+side="CLIENT"
+type="JARJAR"

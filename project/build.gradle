@@ -1,0 +1,168 @@
+// Happy New Year! 新年MOD —— Forge 1.20.1
+// ForgeGradle 6 + Java 17 + 官方(Mojang) 映射
+// 依赖走本地离线仓库（Forge 工程同一份），Cloth Config 用 JAR-IN-JAR 内置
+
+buildscript {
+    repositories {
+        // 本地离线仓库：只有同工程树里存在时才用（D:\mc\制做jar\Forge\maven-repo），
+        // 别人 clone 下来没有这个目录，就走下面的公网仓库
+        def offline = file('../../Forge/maven-repo')
+        if (offline.isDirectory()) {
+            maven { url = offline.toURI() }
+        }
+        maven { url = 'https://maven.minecraftforge.net/' }
+        maven { url = 'https://maven.aliyun.com/repository/public' }
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'net.minecraftforge.gradle:ForgeGradle:6.0.54'
+    }
+}
+
+plugins {
+    id 'eclipse'
+    id 'idea'
+    id 'maven-publish'
+}
+apply plugin: 'net.minecraftforge.gradle'
+
+version = project.mod_version
+group = project.mod_group
+
+base {
+    archivesName = project.mod_name
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+println "Java: ${System.getProperty 'java.version'} (${System.getProperty 'java.vendor'}), Arch: ${System.getProperty 'os.arch'}"
+
+minecraft {
+    mappings channel: project.mapping_channel, version: project.mapping_version
+
+    runs {
+        client {
+            workingDirectory project.file('run')
+            property 'forge.logging.markers', 'REGISTRIES'
+            property 'forge.logging.console.level', 'debug'
+            mods {
+                "${mod_id}" {
+                    source sourceSets.main
+                }
+            }
+        }
+        server {
+            workingDirectory project.file('run')
+            property 'forge.logging.markers', 'REGISTRIES'
+            property 'forge.logging.console.level', 'debug'
+            mods {
+                "${mod_id}" {
+                    source sourceSets.main
+                }
+            }
+        }
+    }
+}
+
+repositories {
+    // 与 Forge 工程共用的离线仓库（Forge 本体 / Mojang 库 / ForgeGradle 插件）
+    // 只在本地同工程树里存在时启用，别人 clone 下来走后面的公网仓库
+    def offlineRepo = file('../../Forge/maven-repo')
+    if (offlineRepo.isDirectory()) {
+        maven {
+            name = 'LocalOffline'
+            url = offlineRepo.toURI()
+        }
+    }
+    maven {
+        name = 'ForgeMaven'
+        url = 'https://maven.minecraftforge.net/'
+    }
+    maven {
+        name = 'AliyunCentral'
+        url = 'https://maven.aliyun.com/repository/public'
+    }
+    mavenCentral()
+    // 本地 jar（Cloth Config，仅编译期用；运行期由 JAR-IN-JAR 提供）
+    flatDir {
+        dirs 'libs'
+    }
+}
+
+dependencies {
+    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+
+    // Cloth Config：编译期引用，不打进 classpath 产物
+    compileOnly files('libs/cloth-config-11.1.136-forge.jar')
+}
+
+// ---- JAR-IN-JAR：把 Cloth Config 直接塞进本模组 jar ----
+// Forge 的 JarJar 认 META-INF/jarjar/metadata.json + 同名嵌套 jar，
+// 这里不依赖 jarJar 任务（离线环境不方便解析坐标），手工装进去，效果一致。
+def jijJar = file('libs/cloth-config-11.1.136-forge.jar')
+def jijName = 'cloth-config-11.1.136-forge.jar'
+
+processResources {
+    def replaceProperties = [
+            minecraft_version: project.minecraft_version,
+            forge_version    : project.forge_version,
+            mod_id           : project.mod_id,
+            mod_name         : project.mod_name,
+            mod_version      : project.mod_version,
+            mod_author       : project.mod_author,
+    ]
+    inputs.properties replaceProperties
+    // JDK17 在中文 Windows 上默认按 GBK 读文件，不指定就会把 UTF-8 的中文读成乱码
+    filteringCharset = 'UTF-8'
+    filesMatching(['META-INF/mods.toml']) {
+        expand replaceProperties
+    }
+    // 倒计时各阶段的播报美术：把 新年/asstes/*.png 直接收进 assets，
+    // 这样新画的阶段图丢进 asstes 重编就会自动打包，不用手工复制。
+    // 资源路径只允许小写字母数字和 _-/ . ，所以文件名统一小写、空格横线换成下划线
+    //（比如 "2027 has arrived.png" → 2027_has_arrived.png）。
+    from('../asstes') {
+        include '*.png'
+        rename { String name -> name.toLowerCase(java.util.Locale.ROOT).replaceAll('[^a-z0-9_.-]', '_') }
+        into 'assets/newyear/textures/gui/countdown'
+    }
+}
+
+jar {
+    manifest {
+        attributes([
+                'Specification-Title'     : project.mod_name,
+                'Specification-Version'   : '1',
+                'Implementation-Version'  : project.mod_version,
+                'Implementation-Title'    : project.mod_name,
+                'Implementation-Vendor'   : project.mod_author,
+                'Implementation-Timestamp': new Date().format('yyyy-MM-dd\'T\'HH:mm:ssZ')
+        ])
+    }
+    // 嵌套 jar：路径必须与 metadata.json 里的 path 一致
+    from(jijJar) {
+        into 'META-INF/jarjar'
+        rename { jijName }
+    }
+}
+
+jar.finalizedBy('reobfJar')
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+// 出包后复制到工程外的 dist
+def distDir = rootProject.file('../dist')
+tasks.register('copyToDist', Copy) {
+    dependsOn 'reobfJar'
+    from layout.buildDirectory.dir('libs')
+    include '*.jar'
+    into distDir
+    doLast {
+        println "产物已更新: ${distDir}"
+    }
+}
+tasks.named('build') {
+    finalizedBy 'copyToDist'
+}

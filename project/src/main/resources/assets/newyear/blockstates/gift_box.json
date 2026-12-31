@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "opened=false": { "model": "newyear:block/gift_box" },
+    "opened=true": { "model": "newyear:block/gift_box_open" }
+  }
+}

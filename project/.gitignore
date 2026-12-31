@@ -1,0 +1,24 @@
+# Gradle
+.gradle/
+build/
+out/
+classes/
+*.class
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+
+# 运行产物
+run/
+mcmodsrepo/
+
+# 前置本地 jar（由使用者提供）
+libs/*.jar
+
+# 系统
+*.log
