@@ -17,6 +17,7 @@ Cloth Config 已通过 JAR-IN-JAR 内置，不用另装。
 3 HOURS / 2 HOURS / 1 HOURS / 30 MINUTES / 20 MINUTES / 10 MINUTES / 1 MINUTES /
 30 SECONDS / 20 SECONDS / 10 SECONDS / 3 SECONDS / 2 SECONDS / 1 SECONDS / ZORE... / 2027！
 每个阶段都有对应播报画面，只在画面左上 / 右下角随机出现，F10 可随时开关。
+简称 HNY（Happy New Year!）。MIT 许可，允许转载与整合包收录。
 '''
 
 [[dependencies.${mod_id}]]

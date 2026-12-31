@@ -1,8 +1,10 @@
-# Happy New Year!（新年）
+# Happy New Year! · HNY（新年）
 
 Minecraft **1.20.1 / Forge 47.4.10** 的新年主题模组：七件「新年版 / 平时版」双形态年货，外加一个《流浪地球》风格的新年倒计时。
 
 A Chinese New Year themed mod for **Minecraft 1.20.1 / Forge 47.4.10**: seven items and blocks with a "festive / plain" dual form, plus a *Wandering Earth* style New Year countdown on the HUD.
+
+**简称 / Short name：`HNY`**　·　mod id：`newyear`　·　显示名 / Display name：`Happy New Year!`
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1-informational)
 ![Forge](https://img.shields.io/badge/Forge-47.4.10-orange)
