@@ -160,8 +160,7 @@ public final class CountdownState {
     public static void tick() {
         long now = System.currentTimeMillis();
         rolloverIfNeeded(now);
-        int next = stageOf(remaining());
-        if (next == stage) {
+        int next = stageOf(remaining());        if (next == stage) {
             return;
         }
         int prev = stage;
@@ -179,13 +178,39 @@ public final class CountdownState {
         }
     }
 
-    /** 跨年那一下收完以后，把目标顺延到下一年的 1 月 1 日，免得整年都卡在 ZORE。 */
+    /**
+     * 每个 tick 校准目标。目标必须是「当前时间之后的下一个 1 月 1 日 00:00」，但：
+     *
+     * <ul>
+     *   <li>跨年播报（ZORE → 2027）期间一律不动，否则 2027 那张图会被直接跳过；</li>
+     *   <li>播报结束后才把目标推到下一年，不会整年卡在 ZORE；</li>
+     *   <li>目标比「下一个 1 月 1 日」还晚时（系统时间被往回拨）立即重算，阶段清空重判，
+     *       所以把时间改回去还能再走一轮，不会"弹一次就再也不弹"。</li>
+     * </ul>
+     */
     private static void rolloverIfNeeded(long now) {
-        if (stage == STAGE_ZERO && crossedAt > 0L && now - crossedAt > CROSSED_MS) {
-            targetYear++;
-            target = computeTarget();
+        int year = LocalDate.now().getYear() + 1;
+        long nextJan1 = LocalDate.of(year, 1, 1)
+                .atStartOfDay(ZoneId.systemDefault())
+                .toInstant().toEpochMilli();
+
+        boolean celebrating = crossedAt > 0L && now - crossedAt <= CROSSED_MS;
+        if (celebrating) {
+            return;
+        }
+
+        boolean advance;
+        if (crossedAt > 0L) {
+            advance = true;                 // 播报已收完，推进到下一年
+        } else {
+            advance = target > nextJan1;    // 还没播报：只在目标明显不合理时纠正
+        }
+
+        if (advance && nextJan1 != target) {
+            target = nextJan1;
+            targetYear = year;
+            stage = -2;
             crossedAt = -1L;
-            stage = STAGE_STANDBY;
         }
     }
 
