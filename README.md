@@ -54,7 +54,7 @@ A Chinese New Year themed mod for **Minecraft 1.20.1 / Forge 47.4.10**: seven it
 
 两套入口写同一份 `config/newyear-common.toml`：
 
-1. **F9 新年控制台**——内置，无前置依赖：总开关 + 七件内容逐项切换。
+1. **F9 新年控制台**——内置，无前置依赖：总开关 + 七件内容逐项切换。里面还有个 **「临时调出倒计时（2 秒）」** 按钮：点一次换下一张播报图并关掉菜单，图上照样停留 2 秒后淡出，随时想看效果就按它，不用等到真跨年。
 2. **Cloth Config 图形页**——模组列表里的「配置」，分「总开关」和「每件内容的版本」两页。
 
 ### Cloth Config 已内置
@@ -134,7 +134,7 @@ Driven by your **local system time**, targeting the next `January 1st, 00:00:00`
 
 Both entry points write the same `config/newyear-common.toml`:
 
-1. **F9 console** — built in, no dependencies: master switch plus a toggle per item.
+1. **F9 console** — built in, no dependencies: master switch plus a toggle per item. It also has a **"Preview countdown (2s)"** button: each click advances to the next stage artwork and closes the screen, and the image holds 2s then fades out — handy for checking the look without waiting for midnight.
 2. **Cloth Config screen** — the "Config" button in the mod list, with a "Master" page and a "Per item" page.
 
 ### Cloth Config is bundled

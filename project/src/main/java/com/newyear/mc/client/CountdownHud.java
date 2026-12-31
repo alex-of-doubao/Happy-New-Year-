@@ -47,22 +47,35 @@ public final class CountdownHud implements IGuiOverlay {
     @Override
     public void render(ForgeGui gui, GuiGraphics graphics, float partialTick, int width, int height) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.player == null || minecraft.options.hideGui || !CountdownState.visible()) {
+        if (minecraft.player == null || minecraft.options.hideGui) {
             return;
         }
 
         long now = System.currentTimeMillis();
+
+        // 1) F9 里手动调出来的预览：优先显示，同样 2 秒 + 淡出
+        int preview = CountdownState.previewIndex(now);
+        if (preview >= 0) {
+            float previewAlpha = alphaAt(now - CountdownState.previewSince());
+            if (previewAlpha > 0.0F) {
+                String previewName = preview == CountdownState.PREVIEW_ARRIVED ? ART_ARRIVED : ART[preview];
+                drawArt(graphics, minecraft, previewName, width, height, CountdownState.artTopLeft(), previewAlpha);
+            }
+            return;
+        }
+
+        // 2) 自动播报：只在阶段切换后的那一小段时间里出现
+        if (!CountdownState.visible()) {
+            return;
+        }
+
         long since = CountdownState.artSince(now);
         if (since < 0L) {
             return;
         }
 
-        long elapsed = now - since;
-        if (elapsed >= HOLD_MS + FADE_MS) {
-            return;
-        }
-        float alpha = elapsed <= HOLD_MS ? 1.0F : 1.0F - (elapsed - HOLD_MS) / (float) FADE_MS;
-        if (alpha <= 0.01F) {
+        float alpha = alphaAt(now - since);
+        if (alpha <= 0.0F) {
             return;
         }
 
@@ -78,6 +91,17 @@ public final class CountdownHud implements IGuiOverlay {
         }
 
         drawArt(graphics, minecraft, artName, width, height, CountdownState.artTopLeft(), alpha);
+    }
+
+    /** 已显示 elapsed 毫秒时的不透明度：前 2 秒不透明，之后 0.6 秒线性淡出。 */
+    private static float alphaAt(long elapsed) {
+        if (elapsed < 0L || elapsed >= HOLD_MS + FADE_MS) {
+            return 0.0F;
+        }
+        if (elapsed <= HOLD_MS) {
+            return 1.0F;
+        }
+        return 1.0F - (elapsed - HOLD_MS) / (float) FADE_MS;
     }
 
     /* ===================== 角落：播报图 ===================== */

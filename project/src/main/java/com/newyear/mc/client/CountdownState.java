@@ -60,6 +60,14 @@ public final class CountdownState {
     private static final java.util.Random RANDOM = new java.util.Random();
     private static boolean artTopLeft = true;
 
+    /** 预览下标：0..13 对应 ART，14 = 跨年图；-1 = 没有预览。 */
+    private static int previewArt = -1;
+    private static long previewAt = 0L;
+    /** 预览状态最多保留这么久（画面早已淡完，只是清掉状态）。 */
+    private static final long PREVIEW_TTL_MS = 6_000L;
+    /** 预览里「2027 已抵达」那张图的下标。 */
+    public static final int PREVIEW_ARRIVED = 14;
+
     private CountdownState() {
     }
 
@@ -180,6 +188,29 @@ public final class CountdownState {
             }
         }
         return STAGE_STANDBY;
+    }
+
+    /**
+     * F9 菜单的「临时调出倒计时」：按一次换下一张播报图并立刻闪一次
+     * （与自动播报同款：停留 2 秒 + 淡出，位置随机挑角）。
+     */
+    public static void previewNext() {
+        previewArt = previewArt < 0 ? 0 : (previewArt + 1) % (PREVIEW_ARRIVED + 1);
+        previewAt = System.currentTimeMillis();
+        artTopLeft = RANDOM.nextBoolean();
+    }
+
+    /** 当前预览的图片下标（0..13 对应 ART，14 = 跨年图），没有预览返回 -1。 */
+    public static int previewIndex(long now) {
+        if (previewArt < 0 || now - previewAt > PREVIEW_TTL_MS) {
+            return -1;
+        }
+        return previewArt;
+    }
+
+    /** 本次预览的起始时刻（毫秒）。 */
+    public static long previewSince() {
+        return previewAt;
     }
 
     /** F10：临时开关悬浮窗（不写配置）。 */

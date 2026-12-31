@@ -51,6 +51,14 @@ public class ConsoleScreen extends Screen {
             index++;
         }
 
+        // 临时调出倒计时：点一下换下一张图，关掉菜单直接看（2 秒后淡出）
+        addRenderableWidget(Button.builder(Component.translatable("newyear.ui.btn.preview"), button -> {
+                    CountdownState.previewNext();
+                    this.onClose();
+                })
+                .bounds(centerX - 100, 172, 200, 20)
+                .build());
+
         int bottom = this.height - 34;
         addRenderableWidget(Button.builder(Component.translatable("newyear.ui.btn.cloth"), button ->
                         ClientSetup.openClothConfig(this))
