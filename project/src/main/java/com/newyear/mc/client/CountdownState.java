@@ -41,8 +41,6 @@ public final class CountdownState {
     /** ZORE 阶段：跨过 0 点的那一下。 */
     public static final int STAGE_ZERO = 13;
 
-    /** 进入某个阶段后，全屏播报持续多久。 */
-    private static final long ANNOUNCE_MS = 5_000L;
     /** ZORE 图停留多久之后换成「2027 已抵达」。 */
     private static final long ZERO_MS = 1_200L;
     /** 跨年后整块字幕停留多久。 */
@@ -130,6 +128,24 @@ public final class CountdownState {
     /** 当前这一阶段，播报图放左上（true）还是右下（false），每阶段随机。 */
     public static boolean artTopLeft() {
         return artTopLeft;
+    }
+
+    /**
+     * 当前该显示的那张播报图的起始时刻（毫秒），没有可显示的图时返回 -1。
+     * 画面层据此算「已显示多久」，从而决定停留与淡出。
+     */
+    public static long artSince(long now) {
+        if (stage == STAGE_ZERO) {
+            if (crossedAt <= 0L) {
+                return -1L;
+            }
+            // 先闪 0second，之后换成「2027 已抵达」；两张图各自重新计时
+            return showArrival(now) ? crossedAt + ZERO_MS : crossedAt;
+        }
+        if (stage >= 0 && stage < STAGE_ZERO) {
+            return stageAt;
+        }
+        return -1L;
     }
 
     /** 每个客户端 tick 调用：检测阶段跳变，播音效、发字幕。 */

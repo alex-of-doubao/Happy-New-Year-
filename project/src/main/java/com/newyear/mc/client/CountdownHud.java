@@ -1,9 +1,8 @@
 package com.newyear.mc.client;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.client.gui.overlay.ForgeGui;
 import net.minecraftforge.client.gui.overlay.IGuiOverlay;
@@ -12,21 +11,24 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * 新年倒计时的画面层。
+ * 新年倒计时的画面层：只在阶段切换时闪一张播报图。
  *
- * <p>只在屏幕的两个角出现：左上 / 右下。每进入一个阶段随机挑一个角放播报图（PNG 原比例缩放），
- * 信息条放另一个角；不做全屏铺盖。
- * 全屏图来自 assets/newyear/textures/gui/countdown/&lt;阶段&gt;.png
- *（构建时自动从 新年/asstes/*.png 收进来，文件名小写、空格换下划线）；没图自动退回文字。
+ * <p>不常驻、不显示文字 / 计时 / 进度条，倒计时本身在后台跑（见 {@link CountdownState}）。
+ * 每进入一个阶段随机挑一个角（左上或右下）贴图，<b>停留 2 秒后透明度淡出</b>，
+ * 之后屏幕上什么都不留，直到下一个阶段。
+ *
+ * <p>图来自 assets/newyear/textures/gui/countdown/&lt;阶段&gt;.png
+ *（构建时自动从 新年/asstes/*.png 收进来，文件名小写、空格换下划线）；没图就什么也不画。
  */
 public final class CountdownHud implements IGuiOverlay {
 
-    private static final int AMBER = 0xFFFFC46B;
-    private static final int AMBER_DIM = 0xFFC9A268;
-    private static final int CYAN = 0xFF9FE6FF;
-
     /** 边距。 */
     private static final int MARGIN = 10;
+
+    /** 每张播报图停留时长（毫秒）。 */
+    private static final long HOLD_MS = 2_000L;
+    /** 停留结束后的淡出时长（毫秒）。 */
+    private static final long FADE_MS = 600L;
 
     /** 与 CountdownState.WORDS 一一对应的美术文件名（不含扩展名）。 */
     private static final String[] ART = {
@@ -50,30 +52,40 @@ public final class CountdownHud implements IGuiOverlay {
         }
 
         long now = System.currentTimeMillis();
-        boolean zero = CountdownState.stage() == CountdownState.STAGE_ZERO;
-        boolean artTop = CountdownState.artTopLeft();
+        long since = CountdownState.artSince(now);
+        if (since < 0L) {
+            return;
+        }
 
-        String artName = null;
-        if (zero) {
+        long elapsed = now - since;
+        if (elapsed >= HOLD_MS + FADE_MS) {
+            return;
+        }
+        float alpha = elapsed <= HOLD_MS ? 1.0F : 1.0F - (elapsed - HOLD_MS) / (float) FADE_MS;
+        if (alpha <= 0.01F) {
+            return;
+        }
+
+        String artName;
+        if (CountdownState.stage() == CountdownState.STAGE_ZERO) {
             artName = CountdownState.showArrival(now) ? ART_ARRIVED : ART[CountdownState.STAGE_ZERO];
-        } else if (CountdownState.index() >= 0) {
-            artName = ART[CountdownState.index()];
+        } else {
+            int index = CountdownState.index();
+            if (index < 0) {
+                return;
+            }
+            artName = ART[index];
         }
 
-        boolean drewArt = drawArt(graphics, minecraft, artName, width, height, artTop);
-
-        if (!zero) {
-            // 有图就把信息条放对侧，没图就占回同一个角
-            drawStrip(graphics, minecraft, width, height, drewArt ? !artTop : artTop);
-        }
+        drawArt(graphics, minecraft, artName, width, height, CountdownState.artTopLeft(), alpha);
     }
 
     /* ===================== 角落：播报图 ===================== */
 
-    private static boolean drawArt(GuiGraphics graphics, Minecraft minecraft, String name,
-                                   int width, int height, boolean topLeft) {
-        if (name == null || !hasArt(minecraft, name)) {
-            return false;
+    private static void drawArt(GuiGraphics graphics, Minecraft minecraft, String name,
+                                int width, int height, boolean topLeft, float alpha) {
+        if (!hasArt(minecraft, name)) {
+            return;
         }
         ResourceLocation id = new ResourceLocation("newyear", "textures/gui/countdown/" + name + ".png");
 
@@ -84,71 +96,12 @@ public final class CountdownHud implements IGuiOverlay {
         int ax = topLeft ? MARGIN : width - aw - MARGIN;
         int ay = topLeft ? MARGIN : height - ah - MARGIN;
 
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, alpha);
         graphics.blit(id, ax, ay, aw, ah, 0.0F, 0.0F, 800, 500, 800, 500);
-        return true;
-    }
-
-    /* ===================== 角落：信息条 ===================== */
-
-    private void drawStrip(GuiGraphics graphics, Minecraft minecraft, int width, int height, boolean topLeft) {
-        int pw = 200;
-        int ph = 34;
-        int x = topLeft ? MARGIN : width - pw - MARGIN;
-        int y = topLeft ? MARGIN : height - ph - MARGIN;
-
-        graphics.fillGradient(x, y, x + pw, y + ph, 0xC0101720, 0x8C0A0F16);
-        graphics.fill(x, y, x + pw, y + 1, AMBER);
-        graphics.fill(x, y + ph - 1, x + pw, y + ph, 0x55FFC46B);
-        graphics.fill(x, y, x + 1, y + ph, 0x33FFC46B);
-        graphics.fill(x + pw - 1, y, x + pw, y + ph, 0x33FFC46B);
-
-        Font font = minecraft.font;
-        drawComponent(graphics, font, Component.translatable("newyear.countdown.title"), x + 5, y + 4, 0.7F, AMBER_DIM);
-        drawRight(graphics, font, "T- " + clock(CountdownState.remaining()), x + pw - 5, y + 4, 0.7F, CYAN);
-        drawCenter(graphics, font, CountdownState.word(), x + pw / 2, y + 12, 1.4F, AMBER);
-
-        int barX = x + 5;
-        int barW = pw - 10;
-        int barY = y + ph - 7;
-        graphics.fill(barX, barY, barX + barW, barY + 3, 0x403C5A78);
-        int fill = (int) (barW * CountdownState.progress());
-        if (fill > 0) {
-            graphics.fill(barX, barY, barX + fill, barY + 3, AMBER);
-        }
-    }
-
-    /* ===================== 工具 ===================== */
-
-    private static String clock(long ms) {
-        long v = Math.max(0L, ms);
-        long h = v / 3_600_000L;
-        long m = v % 3_600_000L / 60_000L;
-        long s = v % 60_000L / 1_000L;
-        return pad(h) + ":" + pad(m) + ":" + pad(s);
-    }
-
-    private static String pad(long value) {
-        return value < 10 ? "0" + value : String.valueOf(value);
-    }
-
-    private static void drawCenter(GuiGraphics graphics, Font font, String text, int centerX, int y, float scale, int color) {
-        drawInternal(graphics, font, Component.literal(text), centerX - font.width(text) * scale / 2.0F, y, scale, color);
-    }
-
-    private static void drawRight(GuiGraphics graphics, Font font, String text, int right, int y, float scale, int color) {
-        drawInternal(graphics, font, Component.literal(text), right - font.width(text) * scale, y, scale, color);
-    }
-
-    private static void drawComponent(GuiGraphics graphics, Font font, Component text, int x, int y, float scale, int color) {
-        drawInternal(graphics, font, text, x, y, scale, color);
-    }
-
-    private static void drawInternal(GuiGraphics graphics, Font font, Component text, float x, int y, float scale, int color) {
-        graphics.pose().pushPose();
-        graphics.pose().translate(x, y, 0.0F);
-        graphics.pose().scale(scale, scale, 1.0F);
-        graphics.drawString(font, text, 0, 0, color, true);
-        graphics.pose().popPose();
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+        RenderSystem.disableBlend();
     }
 
     private static boolean hasArt(Minecraft minecraft, String name) {

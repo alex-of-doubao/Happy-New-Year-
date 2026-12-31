@@ -42,9 +42,10 @@ A Chinese New Year themed mod for **Minecraft 1.20.1 / Forge 47.4.10**: seven it
 
 以**本机系统时间**为准，目标是下一个 `1 月 1 日 00:00:00`（当前是 2027-01-01，跨年后自动顺延）。
 
-- 只在**左上角**和**右下角**出现，不铺全屏、不压画面中央。
-- 每进一个阶段**随机挑一个角**放播报图（原比例缩放，宽不超过屏宽 26%、高不超过 30%）；信息条（阶段大字 + `T- 02:50:42` + 进度条）自动放**另一个角**。
-- 跨 0 点：先出 `ZORE...`，1.2 秒后换成「2027 has arrived」，整块 12 秒后收起。
+- 只在切换阶段时**闪一张播报图**，位置随机挑**左上角**或**右下角**，不铺全屏、不压准星。
+- 每张图**停留 2 秒**，随后约 0.6 秒**透明度淡出**，之后屏幕上什么都不留——倒计时在后台跑，不常驻、不挡视线。
+- 不显示文字条、计时和进度条。
+- 跨 0 点：先闪 `ZORE...` 1.2 秒，再闪「2027 has arrived」2 秒后淡出。
 - 播报序列：`3 HOURS` `2 HOURS` `1 HOURS` `30 MINUTES` `20 MINUTES` `10 MINUTES` `1 MINUTES` `30 SECONDS` `20 SECONDS` `10 SECONDS` `3 SECONDS` `2 SECONDS` `1 SECONDS` `ZORE...` `2027！`
 - **F10** 临时开关悬浮窗；配置项 `countdown.hud` 可永久关闭。
 - 阶段跳变时响原版钟琴音，动作栏同步打一行字幕。
@@ -121,9 +122,10 @@ Every item and block has a "plain" and a "festive" form. Switching changes the d
 
 Driven by your **local system time**, targeting the next `January 1st, 00:00:00` (currently 2027-01-01, rolls over automatically each year).
 
-- Rendered only in the **top-left** and **bottom-right** corners — never full screen, never covering the crosshair area.
-- Each stage randomly picks one corner for its artwork (scaled to at most 26% screen width / 30% screen height); the info strip (stage label + `T- 02:50:42` + progress bar) goes to the **other** corner.
-- At midnight: `ZORE...` first, then "2027 has arrived" 1.2s later; the whole overlay fades out after 12 seconds.
+- Rendered only as a **short flash** on each stage change, in the **top-left** or **bottom-right** corner (picked at random) — never full screen, never over the crosshair.
+- Each artwork **holds for 2 seconds**, then **fades out** over ~0.6s; nothing stays on screen afterwards — the countdown keeps running in the background.
+- No text strip, clock or progress bar.
+- At midnight: `ZORE...` flashes for 1.2s, then "2027 has arrived" for 2s before fading out.
 - Stage sequence: `3 HOURS` `2 HOURS` `1 HOURS` `30 MINUTES` `20 MINUTES` `10 MINUTES` `1 MINUTES` `30 SECONDS` `20 SECONDS` `10 SECONDS` `3 SECONDS` `2 SECONDS` `1 SECONDS` `ZORE...` `2027!`
 - **F10** toggles the overlay temporarily; the `countdown.hud` config option disables it permanently.
 - Each stage change plays a vanilla chime and prints one action-bar line.
