@@ -1,16 +1,30 @@
-# Happy New Year!
+# Happy New Year!（新年）
 
-Minecraft **1.20.1 / Forge 47.4.10** 的新年主题模组：一套「新年版 / 平时版」双形态的年货内容，外加一个《流浪地球》风格的新年倒计时。
+Minecraft **1.20.1 / Forge 47.4.10** 的新年主题模组：七件「新年版 / 平时版」双形态年货，外加一个《流浪地球》风格的新年倒计时。
+
+A Chinese New Year themed mod for **Minecraft 1.20.1 / Forge 47.4.10**: seven items and blocks with a "festive / plain" dual form, plus a *Wandering Earth* style New Year countdown on the HUD.
 
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1-informational)
 ![Forge](https://img.shields.io/badge/Forge-47.4.10-orange)
-![License](https://img.shields.io/badge/license-All%20Rights%20Reserved-lightgrey)
+![License](https://img.shields.io/badge/license-MIT-green)
+![Release](https://img.shields.io/github/v/release/alex-of-doubao/Happy-New-Year-)
 
-## 功能
+**下载 / Download**：https://github.com/alex-of-doubao/Happy-New-Year-/releases
+---
+
+## 中文
+
+### 安装
+
+1. 装好 Forge **47.4.10**（或 47.x 任意版本）。
+2. 把 `Happy-New-Year-x.x.x.jar` 丢进 `.minecraft/mods/`。
+3. 启动客户端，模组列表里能看到 “Happy New Year!” 即可。
+
+不用另装 Cloth Config——已经内嵌在包里。单人和服务器都可用（纯装饰与食物内容，没有网络包）。
 
 ### 七件内容，双形态
 
-每件物品/方块都有「平时版」和「新年版」两种形态，切换后名称、附魔光效、悬停提示同步变化。切换入口有 **F9 控制台** 和 **Cloth Config 配置页** 两套，写同一份配置。
+每件物品/方块都有「平时版」和「新年版」两种形态，切换后名称、附魔光效、悬停提示同步变化。
 
 | 注册名 | 类型 | 平时版 | 新年版 |
 | --- | --- | --- | --- |
@@ -18,82 +32,138 @@ Minecraft **1.20.1 / Forge 47.4.10** 的新年主题模组：一套「新年版 
 | `spring_couplet` | 方块 | 单条红纸 | 上下联可切（`SECOND`） |
 | `fu_sign` | 方块 | 正贴 | 倒贴「福到了」（`UPSIDE_DOWN`） |
 | `gift_box` | 方块 | 不可开 | 右键开盒爆年货（`OPENED`） |
-| `firecracker` | 物品 | 无效果 | 点燃：烟花音效 + 火焰/暴击粒子 + 20 秒移速，40 tick 冷却 |
-| `red_envelope` | 物品 | 普通纸包 | 右键随机压岁礼，6 选 1 |
-| `nian_gao` | 食物 | 6 饱食 / 0.8 饱和度 | 额外再生 200 tick + 伤害吸收 600 tick |
+| `firecracker` | 物品 | 无效果 | 点燃：烟花音效 + 粒子 + 20 秒移速 |
+| `red_envelope` | 物品 | 普通纸包 | 右键随机压岁礼 6 选 1 |
+| `nian_gao` | 食物 | 6 饱食 | 额外再生 200t + 吸收 600t |
 
-### 流浪地球风格新年倒计时
+### 新年倒计时（流浪地球风格）
 
-以**本机系统时间**为准，目标是下一个 `1 月 1 日 00:00:00`。
+以**本机系统时间**为准，目标是下一个 `1 月 1 日 00:00:00`（当前是 2027-01-01，跨年后自动顺延）。
 
-- 只在画面**左上角 / 右下角**出现，不遮挡屏幕中央。
-- 每进入一个阶段**随机挑一个角**放播报图（PNG 原比例缩放，宽 ≤ 屏宽 26%、高 ≤ 屏高 30%）；信息条（阶段大字 + `T- 02:50:42` + 进度条）放另一个角。
-- 播报序列：`3 HOURS` `2 HOURS` `1 HOURS` `30 MINUTES` `20 MINUTES` `10 MINUTES` `1 MINUTES` `30 SECONDS` `20 SECONDS` `10 SECONDS` `3 SECONDS` `2 SECONDS` `1 SECONDS` `ZORE...` `2027`
-- 跨 0 点：先出 `0second` 图，1.2 秒后换成 `2027 has arrived`，12 秒后整块收起。
-- **F10** 临时开关；配置项 `countdown.hud` 永久开关。阶段跳变时响原版钟琴音，动作栏同步打一行字幕。
-- 缺图的那一档自动退回文字，不会开天窗。
+- 只在**左上角**和**右下角**出现，不铺全屏、不压画面中央。
+- 每进一个阶段**随机挑一个角**放播报图（原比例缩放，宽不超过屏宽 26%、高不超过 30%）；信息条（阶段大字 + `T- 02:50:42` + 进度条）自动放**另一个角**。
+- 跨 0 点：先出 `ZORE...`，1.2 秒后换成「2027 has arrived」，整块 12 秒后收起。
+- 播报序列：`3 HOURS` `2 HOURS` `1 HOURS` `30 MINUTES` `20 MINUTES` `10 MINUTES` `1 MINUTES` `30 SECONDS` `20 SECONDS` `10 SECONDS` `3 SECONDS` `2 SECONDS` `1 SECONDS` `ZORE...` `2027！`
+- **F10** 临时开关悬浮窗；配置项 `countdown.hud` 可永久关闭。
+- 阶段跳变时响原版钟琴音，动作栏同步打一行字幕。
 
-## 安装
+### 配置
 
-1. 装好 Minecraft 1.20.1 + Forge 47.4.10。
-2. 把 `Happy New Year!-1.0.0.jar` 丢进 `.minecraft/mods/`。
-3. 启动游戏。
+两套入口写同一份 `config/newyear-common.toml`：
 
-**不需要另装 Cloth Config**：已通过 JAR-IN-JAR 内置（`cloth-config-11.1.136-forge.jar`），没装也能进游戏，只是配置页走 F9 控制台。MTR / 机械动力都不是前置。
+1. **F9 新年控制台**——内置，无前置依赖：总开关 + 七件内容逐项切换。
+2. **Cloth Config 图形页**——模组列表里的「配置」，分「总开关」和「每件内容的版本」两页。
 
-## 从源码构建
+### Cloth Config 已内置
+
+JAR-IN-JAR 打包，玩家不用另装：
+
+- 内嵌：`META-INF/jarjar/cloth-config-11.1.136-forge.jar`
+- 声明：`META-INF/jarjar/metadata.json`（`me.shedaniel.cloth:cloth-config-forge:11.1.136`）
+- `mods.toml` 里 `cloth_config` 为 `mandatory=false, side="CLIENT", type="JARJAR"`
+
+该组件是 LGPL-3.0，详见 `THIRD-PARTY-NOTICES.md`。
+
+### 构建
 
 需要 JDK 17。
 
 ```
 cd project
-gradlew.bat build      # Windows
-./gradlew build        # macOS / Linux
+./gradlew build          # Windows: gradlew.bat build
 ```
 
-产物在 `dist/` 目录。
+产物在 `project/build/libs/`。没有网时，如果同级存在 `Forge/maven-repo` 离线仓库会自动使用；否则从 `maven.minecraftforge.net`、阿里云、Maven Central 拉依赖。
 
-仓库里带着 `project/libs/cloth-config-11.1.136-forge.jar`（编译期 `compileOnly` 用），所以不用额外下载。
+### 美术素材
 
-## 配置
-
-配置文件：`config/newyear-common.toml`
-
-| 字段 | 说明 |
-| --- | --- |
-| `enabled` | 总开关，关掉后所有内容按平时版运行 |
-| `countdown.hud` | 新年倒计时悬浮窗开关 |
-| `styles.<注册名>NewYear` | 七件内容各自的形态 |
-
-改完即时生效，F9 控制台和 Cloth 页面改的都是这个文件。
-
-## 目录结构
+倒计时原稿在 `asstes/*.png`，**800×500 透明 PNG**，构建时自动收进包并规范化为小写：
 
 ```
-├── asstes/            倒计时各阶段原稿 PNG（800×500 透明，15 张）
-├── project/
-│   ├── src/main/java/com/newyear/mc/
-│   │   ├── block/     四种方块
-│   │   ├── item/      物品与双形态基类
-│   │   ├── registry/  注册表
-│   │   ├── config/    配置
-│   │   └── client/    客户端：F9 控制台 / F10 倒计时 / Cloth 配置页 / HUD
-│   ├── src/main/resources/
-│   │   ├── META-INF/  mods.toml + jarjar 声明
-│   │   └── assets/newyear/  贴图、模型、语言、倒计时图
-│   ├── libs/          Cloth Config（编译期）
-│   └── gen_assets.ps1 贴图生成脚本
-└── README.md
+asstes/2027 has arrived.png → assets/newyear/textures/gui/countdown/2027_has_arrived.png
 ```
 
-### 倒计时素材命名
+有图就画图，没图自动退回文字，删掉某张也不会开天窗。
 
-`asstes/*.png` 在构建时会自动收进 `assets/newyear/textures/gui/countdown/`，文件名自动转小写、空格换下划线。文件名需与阶段对应：
+### 许可
 
-`3hours` `2hours` `1hours` `30minutes` `20minutes` `10minutes` `1minute` `30seconds` `20seconds` `10seconds` `3seconds` `2seconds` `1second` `0second` `2027 has arrived`
+MIT，见 `LICENSE`（含中文译文）。允许转载、整合包收录、二次分发与修改，保留版权声明即可。
 
-统一 **800×500 透明 PNG**。
+---
 
-## 许可
+## English
 
-MIT License by alex-of-doubao(HOUNY)
+### Install
+
+1. Install Forge **47.4.10** (any 47.x works).
+2. Drop `Happy-New-Year-x.x.x.jar` into `.minecraft/mods/`.
+3. Launch the game — you should see "Happy New Year!" in the mod list.
+
+Cloth Config is bundled (JAR-IN-JAR), so no extra dependency is needed. Works in single player and on servers; purely decorative and food content, no networking.
+
+### Seven items, two forms
+
+Every item and block has a "plain" and a "festive" form. Switching changes the display name, the enchantment glint and the tooltip together.
+
+| Registry name | Type | Plain | Festive |
+| --- | --- | --- | --- |
+| `red_lantern` | Block | light level 3 | right-click to light up, level 15 |
+| `spring_couplet` | Block | single red strip | switchable upper/lower scroll (`SECOND`) |
+| `fu_sign` | Block | upright | upside-down "fortune has arrived" (`UPSIDE_DOWN`) |
+| `gift_box` | Block | cannot open | right-click to burst out goodies (`OPENED`) |
+| `firecracker` | Item | no effect | ignite: firework sound + particles + 20s speed |
+| `red_envelope` | Item | plain paper packet | right-click for 1 of 6 random lucky gifts |
+| `nian_gao` | Food | 6 hunger | extra Regeneration 200t + Absorption 600t |
+
+### New Year countdown (Wandering Earth style)
+
+Driven by your **local system time**, targeting the next `January 1st, 00:00:00` (currently 2027-01-01, rolls over automatically each year).
+
+- Rendered only in the **top-left** and **bottom-right** corners — never full screen, never covering the crosshair area.
+- Each stage randomly picks one corner for its artwork (scaled to at most 26% screen width / 30% screen height); the info strip (stage label + `T- 02:50:42` + progress bar) goes to the **other** corner.
+- At midnight: `ZORE...` first, then "2027 has arrived" 1.2s later; the whole overlay fades out after 12 seconds.
+- Stage sequence: `3 HOURS` `2 HOURS` `1 HOURS` `30 MINUTES` `20 MINUTES` `10 MINUTES` `1 MINUTES` `30 SECONDS` `20 SECONDS` `10 SECONDS` `3 SECONDS` `2 SECONDS` `1 SECONDS` `ZORE...` `2027!`
+- **F10** toggles the overlay temporarily; the `countdown.hud` config option disables it permanently.
+- Each stage change plays a vanilla chime and prints one action-bar line.
+
+### Configuration
+
+Both entry points write the same `config/newyear-common.toml`:
+
+1. **F9 console** — built in, no dependencies: master switch plus a toggle per item.
+2. **Cloth Config screen** — the "Config" button in the mod list, with a "Master" page and a "Per item" page.
+
+### Cloth Config is bundled
+
+Shipped via JAR-IN-JAR, players install nothing extra:
+
+- Bundled: `META-INF/jarjar/cloth-config-11.1.136-forge.jar`
+- Declared: `META-INF/jarjar/metadata.json` (`me.shedaniel.cloth:cloth-config-forge:11.1.136`)
+- In `mods.toml`: `cloth_config` is `mandatory=false, side="CLIENT", type="JARJAR"`
+
+That component is LGPL-3.0 — see `THIRD-PARTY-NOTICES.md`.
+
+### Build
+
+JDK 17 required.
+
+```
+cd project
+./gradlew build          # Windows: gradlew.bat build
+```
+
+Output lands in `project/build/libs/`. When offline, a sibling `Forge/maven-repo` local repository is used automatically if present; otherwise dependencies come from `maven.minecraftforge.net`, Aliyun and Maven Central.
+
+### Art assets
+
+Countdown artwork lives in `asstes/*.png` as **800×500 transparent PNGs** and is packed at build time, lowercased and sanitized:
+
+```
+asstes/2027 has arrived.png → assets/newyear/textures/gui/countdown/2027_has_arrived.png
+```
+
+Missing artwork falls back to text, so removing one file never breaks the overlay.
+
+### License
+
+MIT — see `LICENSE` (Chinese translation included). Redistribution, modpack inclusion, modification and re-upload are all allowed as long as the copyright notice is kept.
