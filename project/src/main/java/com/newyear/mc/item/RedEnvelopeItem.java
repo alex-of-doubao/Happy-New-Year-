@@ -1,5 +1,7 @@
 package com.newyear.mc.item;
 
+
+import com.newyear.mc.Msg;
 import com.newyear.mc.config.NewYearConfig;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
@@ -34,19 +36,22 @@ public class RedEnvelopeItem extends ThemedItem {
 
         if (!NewYearConfig.newYear(path)) {
             if (!level.isClientSide) {
-                player.sendSystemMessage(Component.translatable("message.newyear.plain_use"));
+                Msg.action(player, Component.translatable("message.newyear.plain_use"));
             }
             return InteractionResultHolder.pass(stack);
         }
 
         if (!level.isClientSide) {
+            // 注意：Inventory.add() 会把传进去的 ItemStack 数量扣到 0，
+            // 所以名字必须先取，否则会显示成「空气」。
             ItemStack gift = GIFTS.get(level.random.nextInt(GIFTS.size())).copy();
+            Component giftName = gift.getHoverName();
             if (!player.getInventory().add(gift)) {
                 player.drop(gift, false);
             }
             level.playSound(null, player.getX(), player.getY(), player.getZ(),
                     SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 1.0F, 1.6F);
-            player.sendSystemMessage(Component.translatable("message.newyear.envelope", gift.getHoverName()));
+            Msg.action(player, Component.translatable("message.newyear.envelope", giftName));
             if (!player.getAbilities().instabuild) {
                 stack.shrink(1);
             }

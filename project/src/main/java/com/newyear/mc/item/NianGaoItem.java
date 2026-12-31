@@ -1,5 +1,7 @@
 package com.newyear.mc.item;
 
+
+import com.newyear.mc.Msg;
 import com.newyear.mc.config.NewYearConfig;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -26,7 +28,7 @@ public class NianGaoItem extends ThemedItem {
         if (!level.isClientSide && NewYearConfig.newYear(path) && entity instanceof Player player) {
             player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 200, 1));
             player.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 600, 0));
-            player.sendSystemMessage(Component.translatable("message.newyear.nian_gao"));
+            Msg.action(player, Component.translatable("message.newyear.nian_gao"));
         }
         return result;
     }

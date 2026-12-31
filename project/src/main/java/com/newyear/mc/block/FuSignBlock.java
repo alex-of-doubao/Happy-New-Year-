@@ -1,5 +1,7 @@
 package com.newyear.mc.block;
 
+
+import com.newyear.mc.Msg;
 import com.newyear.mc.config.NewYearConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -35,7 +37,7 @@ public class FuSignBlock extends Block {
                                  InteractionHand hand, BlockHitResult hit) {
         if (!NewYearConfig.newYear("fu_sign")) {
             if (!level.isClientSide && player != null) {
-                player.sendSystemMessage(Component.translatable("message.newyear.plain_block"));
+                Msg.action(player, Component.translatable("message.newyear.plain_block"));
             }
             return InteractionResult.PASS;
         }
@@ -44,7 +46,7 @@ public class FuSignBlock extends Block {
             level.setBlock(pos, state.setValue(UPSIDE_DOWN, !upside), 3);
             level.playSound(null, pos, SoundEvents.ITEM_FRAME_ROTATE_ITEM, SoundSource.BLOCKS, 1.0F, 1.0F);
             if (player != null) {
-                player.sendSystemMessage(Component.translatable(upside
+                Msg.action(player, Component.translatable(upside
                         ? "message.newyear.fu_normal" : "message.newyear.fu_upside"));
             }
         }

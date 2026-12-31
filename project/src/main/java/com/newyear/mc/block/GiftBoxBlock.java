@@ -1,5 +1,7 @@
 package com.newyear.mc.block;
 
+
+import com.newyear.mc.Msg;
 import com.newyear.mc.config.NewYearConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -48,14 +50,14 @@ public class GiftBoxBlock extends Block {
                                  InteractionHand hand, BlockHitResult hit) {
         if (!NewYearConfig.newYear("gift_box")) {
             if (!level.isClientSide && player != null) {
-                player.sendSystemMessage(Component.translatable("message.newyear.plain_block"));
+                Msg.action(player, Component.translatable("message.newyear.plain_block"));
             }
             return InteractionResult.PASS;
         }
         if (!level.isClientSide) {
             if (state.getValue(OPENED)) {
                 if (player != null) {
-                    player.sendSystemMessage(Component.translatable("message.newyear.gift_empty"));
+                    Msg.action(player, Component.translatable("message.newyear.gift_empty"));
                 }
                 return InteractionResult.SUCCESS;
             }
@@ -64,7 +66,7 @@ public class GiftBoxBlock extends Block {
             level.setBlock(pos, state.setValue(OPENED, true), 3);
             level.playSound(null, pos, SoundEvents.ARMOR_EQUIP_GENERIC, SoundSource.BLOCKS, 1.0F, 1.4F);
             if (player != null) {
-                player.sendSystemMessage(Component.translatable("message.newyear.gift_open",
+                Msg.action(player, Component.translatable("message.newyear.gift_open",
                         gift.getHoverName()));
             }
         }

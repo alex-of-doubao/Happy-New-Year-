@@ -1,5 +1,7 @@
 package com.newyear.mc.block;
 
+
+import com.newyear.mc.Msg;
 import com.newyear.mc.config.NewYearConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -35,7 +37,7 @@ public class RedLanternBlock extends Block {
                                  InteractionHand hand, BlockHitResult hit) {
         if (!NewYearConfig.newYear("red_lantern")) {
             if (!level.isClientSide && player != null) {
-                player.sendSystemMessage(Component.translatable("message.newyear.plain_block"));
+                Msg.action(player, Component.translatable("message.newyear.plain_block"));
             }
             return InteractionResult.PASS;
         }

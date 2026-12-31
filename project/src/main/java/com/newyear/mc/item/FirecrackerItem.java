@@ -1,5 +1,7 @@
 package com.newyear.mc.item;
 
+
+import com.newyear.mc.Msg;
 import com.newyear.mc.config.NewYearConfig;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -27,7 +29,7 @@ public class FirecrackerItem extends ThemedItem {
 
         if (!NewYearConfig.newYear(path)) {
             if (!level.isClientSide) {
-                player.sendSystemMessage(Component.translatable("message.newyear.plain_use"));
+                Msg.action(player, Component.translatable("message.newyear.plain_use"));
             }
             return InteractionResultHolder.pass(stack);
         }
@@ -44,7 +46,7 @@ public class FirecrackerItem extends ThemedItem {
                         16, 1.0, 0.6, 1.0, 0.1);
             }
             player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 200, 1));
-            player.sendSystemMessage(Component.translatable("message.newyear.firecracker"));
+            Msg.action(player, Component.translatable("message.newyear.firecracker"));
             if (!player.getAbilities().instabuild) {
                 stack.shrink(1);
             }

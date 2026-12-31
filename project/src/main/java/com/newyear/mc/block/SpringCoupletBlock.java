@@ -1,5 +1,7 @@
 package com.newyear.mc.block;
 
+
+import com.newyear.mc.Msg;
 import com.newyear.mc.config.NewYearConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -36,7 +38,7 @@ public class SpringCoupletBlock extends Block {
                                  InteractionHand hand, BlockHitResult hit) {
         if (!NewYearConfig.newYear("spring_couplet")) {
             if (!level.isClientSide && player != null) {
-                player.sendSystemMessage(Component.translatable("message.newyear.plain_block"));
+                Msg.action(player, Component.translatable("message.newyear.plain_block"));
             }
             return InteractionResult.PASS;
         }
@@ -45,7 +47,7 @@ public class SpringCoupletBlock extends Block {
             level.setBlock(pos, state.setValue(SECOND, !second), 3);
             level.playSound(null, pos, SoundEvents.BOOK_PAGE_TURN, SoundSource.BLOCKS, 1.0F, 1.0F);
             if (player != null) {
-                player.sendSystemMessage(Component.translatable(second
+                Msg.action(player, Component.translatable(second
                         ? "message.newyear.couplet_upper" : "message.newyear.couplet_lower"));
             }
         }
