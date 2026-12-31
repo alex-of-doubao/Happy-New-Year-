@@ -96,4 +96,4 @@ gradlew.bat build      # Windows
 
 ## 许可
 
-All Rights Reserved。想改许可（比如 MIT）直接改 `LICENSE` 和 `mods.toml` 里的 `license` 字段。
+MIT License by alex-of-doubao(HOUNY)
